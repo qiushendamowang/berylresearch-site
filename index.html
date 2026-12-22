@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beryl Research — Computational Physics &amp; Verification</title>
+  <meta name="description" content="Beryl Research is an independent computational research laboratory in Los Angeles focused on coupled multi-physics simulation, formal verification of numerical kernels, and solid-state substrate co-design.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F7F6F2;
+      --paper-subtle: #F0EEE8;
+      --ink: #141615;
+      --ink-secondary: #4B524E;
+      --ink-muted: #767D78;
+      --rule: #DEDCD4;
+      --rule-strong: #C6C3B8;
+      --beryl: #1D5E49;
+      --beryl-soft: #E5EFEA;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-w: 1020px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      font-size: 15.5px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 40px);
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--rule);
+      background: rgba(247, 246, 242, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    nav a {
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover {
+      color: var(--beryl);
+    }
+
+    /* Hero */
+    .hero {
+      padding: clamp(56px, 9vw, 108px) 0 clamp(48px, 7vw, 84px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--beryl);
+      margin-bottom: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: var(--beryl);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(34px, 5.2vw, 56px);
+      line-height: 1.1;
+      letter-spacing: -0.022em;
+      max-width: 19ch;
+      margin-bottom: 26px;
+      color: var(--ink);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: end;
+    }
+
+    .lead {
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+    }
+
+    .hero-meta {
+      border-left: 1px solid var(--rule);
+      padding-left: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .meta-val {
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    /* Section scaffold */
+    section {
+      padding: clamp(48px, 7vw, 80px) 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 34px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(26px, 3.2vw, 34px);
+      letter-spacing: -0.018em;
+      line-height: 1.2;
+    }
+
+    /* Research Pillars */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .pillar {
+      padding: 26px 26px 8px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .pillar:not(:first-child) {
+      padding-left: 26px;
+    }
+
+    .pillar:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .pillar-num {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--beryl);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .pillar h3 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .pillar p {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* Figure Panel */
+    .figure-frame {
+      background: var(--paper-subtle);
+      border: 1px solid var(--rule);
+      padding: clamp(20px, 3vw, 32px);
+    }
+
+    .figure-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .figure-tag {
+      color: var(--beryl);
+      font-weight: 500;
+    }
+
+    .figure-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .figure-caption {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      max-width: 78ch;
+      line-height: 1.6;
+    }
+
+    .figure-caption strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Technical Notes Table */
+    .notes-list {
+      border-top: 1px solid var(--rule);
+    }
+
+    .note-item {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .note-item summary {
+      list-style: none;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr) 150px 26px;
+      gap: 18px;
+      align-items: baseline;
+      padding: 18px 0;
+      transition: background 0.12s ease;
+    }
+
+    .note-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .note-item summary:hover .note-title {
+      color: var(--beryl);
+    }
+
+    .note-id {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .note-title {
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: color 0.15s ease;
+    }
+
+    .note-area {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      text-align: right;
+    }
+
+    .note-toggle {
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--ink-muted);
+      text-align: right;
+      user-select: none;
+    }
+
+    .note-item[open] .note-toggle::after {
+      content: "−";
+    }
+
+    .note-item:not([open]) .note-toggle::after {
+      content: "+";
+    }
+
+    .note-body {
+      padding: 0 0 22px 146px;
+      max-width: 76ch;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .note-meta-line {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+
+    /* Benchmarks strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      margin-top: 32px;
+    }
+
+    .metric {
+      padding: 20px 18px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .metric:first-child {
+      padding-left: 0;
+    }
+
+    .metric:last-child {
+      border-right: none;
+    }
+
+    .metric-val {
+      font-family: var(--serif);
+      font-size: 28px;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .metric-desc {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Contact / Footer */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: start;
+    }
+
+    .contact-text {
+      color: var(--ink-secondary);
+      font-size: 15px;
+      max-width: 50ch;
+      margin-top: 12px;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 16px;
+      border-left: 1px solid var(--rule);
+      padding-left: 24px;
+    }
+
+    .contact-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .contact-entry a {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      color: var(--beryl);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(29, 94, 73, 0.35);
+    }
+
+    .contact-entry a:hover {
+      text-decoration-color: var(--beryl);
+    }
+
+    footer {
+      padding: 28px 0 44px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .hero-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-meta,
+      .contact-list {
+        border-left: none;
+        border-top: 1px solid var(--rule);
+        padding-left: 0;
+        padding-top: 20px;
+      }
+
+      .pillars {
+        grid-template-columns: 1fr;
+      }
+
+      .pillar {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+        padding: 22px 0;
+      }
+
+      .pillar:not(:first-child) {
+        padding-left: 0;
+      }
+
+      .pillar:last-child {
+        border-bottom: none;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metric:nth-child(2) {
+        border-right: none;
+      }
+
+      .metric:nth-child(1),
+      .metric:nth-child(2) {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .metric:nth-child(3) {
+        padding-left: 0;
+      }
+
+      .note-item summary {
+        grid-template-columns: 1fr 24px;
+        gap: 6px 12px;
+      }
+
+      .note-id {
+        grid-column: 1 / 2;
+      }
+
+      .note-title {
+        grid-column: 1 / 2;
+      }
+
+      .note-area {
+        grid-column: 1 / 2;
+        text-align: left;
+      }
+
+      .note-toggle {
+        grid-column: 2 / 3;
+        grid-row: 1 / 3;
+        align-self: center;
+      }
+
+      .note-body {
+        padding-left: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .nav-bar {
+        gap: 10px;
+      }
+      nav {
+        gap: 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="#">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <polygon points="16,2.5 27.5,9.2 27.5,22.8 16,29.5 4.5,22.8 4.5,9.2" stroke="#141615" stroke-width="1.8"/>
+          <polygon points="16,9.2 21.8,12.6 21.8,19.4 16,22.8 10.2,19.4 10.2,12.6" fill="#1D5E49"/>
+        </svg>
+        <span>Beryl Research</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#research">Research</a>
+        <a href="#architecture">Pipeline</a>
+        <a href="#notes">Notes</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero">
+        <div class="eyebrow">Independent Research Lab · Los Angeles</div>
+        <h1>Long-horizon reasoning for coupled physical systems.</h1>
+        <div class="hero-grid">
+          <p class="lead">
+            Beryl Research builds formal verification pipelines, coupled PDE solver synthesis, and automated convergence diagnostics for thermal-structural co-design of solid-state substrates.
+          </p>
+          <div class="hero-meta">
+            <div class="meta-row">
+              <span class="meta-label">Primary Domain</span>
+              <span class="meta-val">Multi-physics Simulation &amp; Kernel Verification</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Active Benchmark</span>
+              <span class="meta-val">Beryl-Bench v0.4 (Thermal-Structural Suite)</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Correspondence</span>
+              <span class="meta-val">contact@berylresearch.org</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="research">
+        <div class="section-head">
+          <h2>Research Focus</h2>
+          <span class="section-kicker">01 — 03 · Core Programs</span>
+        </div>
+        <div class="pillars">
+          <article class="pillar">
+            <span class="pillar-num">01 / SOLVERS</span>
+            <h3>Coupled Multi-Physics Synthesis</h3>
+            <p>
+              Stabilizing nonlinear thermo-mechanical PDE discretizations across anisotropic solid-state substrates, bridging modern differentiable formulations with legacy C++ and Fortran numerical kernels.
+            </p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num">02 / VERIFICATION</span>
+            <h3>Numerical Invariant Checking</h3>
+            <p>
+              Formalizing conservation, boundary-condition consistency, and step-size stability checks to catch small discretization drift before instabilities compound over multi-hour optimization trajectories.
+            </p>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num">03 / EVALUATION</span>
+            <h3>Closed-Loop Reasoning Benchmarks</h3>
+            <p>
+              Designing reproducible, end-to-end engineering suites where frontier reasoning models diagnose solver divergence, synthesize kernel patches, and propose experimentally valid geometry updates.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <div class="section-head">
+          <h2>Verification Pipeline</h2>
+          <span class="section-kicker">Fig. 1 · Coupled Co-Design Loop</span>
+        </div>
+
+        <div class="figure-frame">
+          <div class="figure-top">
+            <span class="figure-tag">SCHEMATIC · BR-ARCH-04</span>
+            <span>THERMO-MECHANICAL SUBSTRATE SOLVER &amp; RESIDUAL GUARDRAIL</span>
+          </div>
+
+          <svg class="figure-svg" viewBox="0 0 920 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coupled multi-physics solver synthesis and residual convergence verification diagram">
+            <!-- Left: Pipeline Nodes -->
+            <rect x="12" y="26" width="170" height="68" fill="#F7F6F2" stroke="#141615" stroke-width="1.2"/>
+            <text x="26" y="48" font-family="IBM Plex Mono, monospace" font-size="10" fill="#767D78">STAGE 01</text>
+            <text x="26" y="68" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#141615">Substrate Geometry</text>
+            <text x="26" y="83" font-family="IBM Plex Mono, monospace" font-size="10" fill="#4B524E">&amp; Material Tensors</text>
+
+            <line x1="182" y1="60" x2="218" y2="60" stroke="#141615" stroke-width="1.2"/>
+            <polygon points="218,56 226,60 218,64" fill="#141615"/>
+
+            <rect x="226" y="26" width="186" height="68" fill="#E5EFEA" stroke="#1D5E49" stroke-width="1.3"/>
+            <text x="240" y="48" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1D5E49">STAGE 02 · COUPLED PDE</text>
+            <text x="240" y="68" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#141615">C++ / Fortran Kernels</text>
+            <text x="240" y="83" font-family="IBM Plex Mono, monospace" font-size="10" fill="#4B524E">∇·(k∇T) + σ(ε,T) = 0</text>
+
+            <line x1="412" y1="60" x2="448" y2="60" stroke="#141615" stroke-width="1.2"/>
+            <polygon points="448,56 456,60 448,64" fill="#141615"/>
+
+            <rect x="456" y="26" width="166" height="68" fill="#F7F6F2" stroke="#141615" stroke-width="1.2"/>
+            <text x="470" y="48" font-family="IBM Plex Mono, monospace" font-size="10" fill="#767D78">STAGE 03</text>
+            <text x="470" y="68" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#141615">Invariant Verifier</text>
+            <text x="470" y="83" font-family="IBM Plex Mono, monospace" font-size="10" fill="#4B524E">‖r_k‖₂ &lt; 10⁻⁸ bound</text>
+
+            <!-- Feedback loop -->
+            <path d="M539 94 L539 144 L319 144 L319 102" stroke="#1D5E49" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <polygon points="315,102 319,94 323,102" fill="#1D5E49"/>
+            <rect x="348" y="131" width="164" height="24" fill="#F0EEE8"/>
+            <text x="430" y="147" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1D5E49">AUTOMATED PATCH &amp; RE-STEP</text>
+
+            <!-- Bottom left mesh strip -->
+            <rect x="12" y="178" width="610" height="90" fill="#F7F6F2" stroke="#DEDCD4" stroke-width="1"/>
+            <text x="26" y="198" font-family="IBM Plex Mono, monospace" font-size="10" fill="#767D78">SUBSTRATE CROSS-SECTION · ANISOTROPIC THERMAL FLUX FIELD</text>
+            <!-- Mesh grid lines -->
+            <g stroke="#D3D1C8" stroke-width="0.9">
+              <line x1="28" y1="212" x2="604" y2="212"/>
+              <line x1="28" y1="226" x2="604" y2="226"/>
+              <line x1="28" y1="240" x2="604" y2="240"/>
+              <line x1="28" y1="254" x2="604" y2="254"/>
+              <line x1="88" y1="212" x2="88" y2="254"/>
+              <line x1="168" y1="212" x2="168" y2="254"/>
+              <line x1="248" y1="212" x2="248" y2="254"/>
+              <line x1="328" y1="212" x2="328" y2="254"/>
+              <line x1="408" y1="212" x2="408" y2="254"/>
+              <line x1="488" y1="212" x2="488" y2="254"/>
+              <line x1="568" y1="212" x2="568" y2="254"/>
+            </g>
+            <!-- Thermal contour path -->
+            <path d="M28 248 C 120 245, 190 218, 316 218 C 442 218, 510 242, 604 246" stroke="#1D5E49" stroke-width="1.8" fill="none"/>
+            <path d="M28 252 C 140 250, 220 231, 316 231 C 412 231, 490 249, 604 251" stroke="#1D5E49" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+            <circle cx="316" cy="218" r="3.5" fill="#1D5E49"/>
+            <rect x="324" y="209" width="116" height="15" rx="2" fill="#F7F6F2"/>
+            <text x="328" y="220" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#1D5E49">ΔT_max checkpoint</text>
+
+            <!-- Right: Residual Convergence Plot -->
+            <rect x="650" y="26" width="258" height="242" fill="#F7F6F2" stroke="#DEDCD4" stroke-width="1"/>
+            <text x="666" y="48" font-family="IBM Plex Mono, monospace" font-size="10" fill="#767D78">RESIDUAL CONVERGENCE</text>
+            <text x="666" y="63" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#4B524E">log₁₀ ‖r_k‖₂ vs. Solver Iteration</text>
+
+            <!-- Axes -->
+            <line x1="678" y1="84" x2="678" y2="226" stroke="#141615" stroke-width="1"/>
+            <line x1="678" y1="226" x2="890" y2="226" stroke="#141615" stroke-width="1"/>
+            <!-- Tolerance dashed line -->
+            <line x1="678" y1="202" x2="890" y2="202" stroke="#1D5E49" stroke-opacity="0.45" stroke-dasharray="3 3" stroke-width="1"/>
+            <text x="844" y="197" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#1D5E49">tol 1e-8</text>
+
+            <!-- Unverified curve (drifts) -->
+            <path d="M680 100 Q 730 135, 770 150 T 835 138 T 886 112" stroke="#9B6B56" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+            <!-- Verified curve (converges cleanly) -->
+            <path d="M680 100 Q 726 154, 774 182 T 886 212" stroke="#1D5E49" stroke-width="2" fill="none"/>
+
+            <!-- Legend -->
+            <line x1="678" y1="246" x2="698" y2="246" stroke="#1D5E49" stroke-width="2"/>
+            <text x="704" y="249" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#141615">Verified kernel</text>
+            <line x1="794" y1="246" x2="814" y2="246" stroke="#9B6B56" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="820" y="249" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#767D78">Baseline</text>
+          </svg>
+
+          <p class="figure-caption">
+            <strong>Figure 1.</strong> Coupled thermal-structural co-design loop used across our internal benchmarks. Each candidate kernel update is validated against conservation invariants and asymptotic residual bounds before advancing multi-hour substrate sweeps.
+          </p>
+        </div>
+
+        <div class="metrics" aria-label="Benchmark snapshot">
+          <div class="metric">
+            <div class="metric-val">42</div>
+            <div class="metric-desc">Coupled PDE benchmark tasks in Beryl-Bench v0.4</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">10<sup>−8</sup></div>
+            <div class="metric-desc">Default L₂ residual verification threshold</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">C++ / F90</div>
+            <div class="metric-desc">Primary legacy solver kernel targets</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">2026</div>
+            <div class="metric-desc">Active external model evaluation cohort</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="notes">
+        <div class="section-head">
+          <h2>Technical Notes</h2>
+          <span class="section-kicker">Working Papers &amp; Internal Reports</span>
+        </div>
+
+        <div class="notes-list">
+          <details class="note-item" open>
+            <summary>
+              <span class="note-id">BR-TN-2026-04</span>
+              <span class="note-title">Detecting Compounding Instabilities in Coupled Thermal-Structural PDE Rollouts</span>
+              <span class="note-area">Physical Eng.</span>
+              <span class="note-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="note-body">
+              We analyze failure modes in long-horizon thermo-mechanical optimization loops where sub-tolerance boundary mismatch in legacy Fortran kernels amplifies into unphysical stress gradients after 10³+ coupled steps. We introduce a lightweight residual monitor that localizes divergence to specific stencil operators.
+              <div class="note-meta-line">Beryl Research Systems Group · Preprint in preparation · Contact for review copy</div>
+            </div>
+          </details>
+
+          <details class="note-item">
+            <summary>
+              <span class="note-id">BR-TN-2026-03</span>
+              <span class="note-title">Static &amp; Dynamic Boundary-Condition Verification for Legacy Fortran-90 Kernels</span>
+              <span class="note-area">Verification</span>
+              <span class="note-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="note-body">
+              A hybrid verification harness combining symbolic boundary-condition extraction with randomized finite-difference probes to certify solver patches synthesized over mixed C++/Fortran codebases without full manual rewrites.
+              <div class="note-meta-line">A. Chen et al. · Internal Technical Note · Available on request</div>
+            </div>
+          </details>
+
+          <details class="note-item">
+            <summary>
+              <span class="note-id">BR-TN-2026-02</span>
+              <span class="note-title">Beryl-Bench v0.4: Reproducible Convergence Benchmarks for Substrate Co-Design</span>
+              <span class="note-area">Benchmarks</span>
+              <span class="note-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="note-body">
+              Specification of 42 deterministic thermal-structural simulation scenarios designed to evaluate long-horizon reasoning, solver debugging, and multi-constraint trade-off navigation under strict numerical verification.
+              <div class="note-meta-line">Beryl Research Evaluation Team · Dataset v0.4</div>
+            </div>
+          </details>
+
+          <details class="note-item">
+            <summary>
+              <span class="note-id">BR-TN-2026-01</span>
+              <span class="note-title">Adaptive Time-Stepping Guardrails Under High-Gradient Thermal Cycling</span>
+              <span class="note-area">Solvers</span>
+              <span class="note-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="note-body">
+              Empirical comparison of implicit step-size controllers and preconditioner warm-starts for solid-state substrate assemblies subjected to rapid transient heat loads.
+              <div class="note-meta-line">Beryl Research Systems Group · Technical Note</div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="contact">
+        <div class="contact-grid">
+          <div>
+            <span class="section-kicker">Correspondence</span>
+            <h2 style="margin-top: 8px;">Collaborations &amp; Inquiries</h2>
+            <p class="contact-text">
+              We collaborate with research groups, hardware engineering teams, and frontier AI laboratories on reproducible multi-physics benchmarks and solver verification tooling.
+            </p>
+          </div>
+          <div class="contact-list">
+            <div class="contact-entry">
+              <span class="meta-label">General &amp; Partnerships</span>
+              <a href="mailto:contact@berylresearch.org">contact@berylresearch.org</a>
+            </div>
+            <div class="contact-entry">
+              <span class="meta-label">Principal Research Engineering</span>
+              <a href="mailto:alex@berylresearch.org">alex@berylresearch.org</a>
+            </div>
+            <div class="contact-entry">
+              <span class="meta-label">Office</span>
+              <span class="meta-val">350 S Grand Ave, Los Angeles, CA 90071</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>© 2026 Beryl Research</span>
+      <span>berylresearch.org · Los Angeles, California</span>
+    </div>
+  </footer>
+</body>
+</html>
